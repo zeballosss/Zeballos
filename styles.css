@@ -1034,6 +1034,27 @@ kbd {
   width: 16px;
   height:16px
 }
+.radio-player {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 0 0 24px;
+}
+.radio-player[hidden] { display: none; }
+#radio-embed iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #111;
+}
+.radio-credit { display: grid; gap: 12px; font-size: 12px; color: var(--muted); }
+.radio-credit a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) {
+  .radio-player { grid-template-columns: 1fr; }
+}
 .radio-waves {
   display: flex;
   align-items: center;
