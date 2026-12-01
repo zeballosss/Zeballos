@@ -302,126 +302,32 @@
     }
   });
 
-  // Estação original de Leonida: batida tropical gerada após o clique do visitante.
-  let audioContext;
+  // O vídeo oficial do artista só carrega após o clique; fechar remove o player e para o som.
   let radioPlaying = false;
-  let radioStarting = false;
-  let radioTimer;
-  let audioMaster;
-  let noiseBuffer;
-  let step = 0;
-  let nextNote = 0;
-  const activeVoices = new Set();
-  const midiHz = note => 440 * Math.pow(2, (note - 69) / 12);
-  function tone(frequency, time, duration, volume, type = 'sine', destination = audioMaster) {
-    const oscillator = audioContext.createOscillator();
-    const envelope = audioContext.createGain();
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(frequency, time);
-    envelope.gain.setValueAtTime(0.0001, time);
-    envelope.gain.exponentialRampToValueAtTime(volume, time + 0.015);
-    envelope.gain.exponentialRampToValueAtTime(0.0001, time + duration);
-    oscillator.connect(envelope);
-    envelope.connect(destination);
-    oscillator.start(time);
-    oscillator.stop(time + duration + 0.01);
-    activeVoices.add(oscillator);
-    oscillator.onended = () => { activeVoices.delete(oscillator); oscillator.disconnect(); envelope.disconnect(); };
-  }
-  function drum(time, kind) {
-    if (kind === 'kick') {
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(145, time);
-      oscillator.frequency.exponentialRampToValueAtTime(48, time + 0.12);
-      gain.gain.setValueAtTime(0.8, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
-      oscillator.connect(gain).connect(audioMaster);
-      oscillator.start(time);
-      oscillator.stop(time + 0.26);
-      activeVoices.add(oscillator);
-      oscillator.onended = () => { activeVoices.delete(oscillator); oscillator.disconnect(); gain.disconnect(); };
-      return;
-    }
-    const source = audioContext.createBufferSource();
-    const filter = audioContext.createBiquadFilter();
-    const gain = audioContext.createGain();
-    const duration = kind === 'snare' ? 0.14 : 0.055;
-    source.buffer = noiseBuffer;
-    filter.type = 'highpass';
-    filter.frequency.value = kind === 'snare' ? 1500 : 6500;
-    gain.gain.setValueAtTime(kind === 'snare' ? 0.23 : 0.07, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
-    source.connect(filter).connect(gain).connect(audioMaster);
-    source.start(time);
-    source.stop(time + duration);
-    activeVoices.add(source);
-    source.onended = () => { activeVoices.delete(source); source.disconnect(); filter.disconnect(); gain.disconnect(); };
-  }
-  function scheduleRadio() {
-    if (!radioPlaying) return;
-    const chords = [[57, 60, 64], [53, 57, 60], [55, 59, 62], [52, 55, 59]];
-    const melody = [76, null, 79, null, 81, 79, null, 76, null, 72, 74, null, 76, null, 74, null];
-    while (nextNote < audioContext.currentTime + 0.35) {
-      const chord = chords[Math.floor(step / 16) % chords.length];
-      const local = step % 16;
-      if ([0, 3, 7, 8, 11, 15].includes(local)) drum(nextNote, 'kick');
-      if ([4, 10, 12].includes(local)) drum(nextNote, 'snare');
-      if (local % 2 === 0) drum(nextNote, 'hat');
-      if ([0, 6, 8, 14].includes(local)) tone(midiHz(chord[0] - 24), nextNote, 0.28, 0.24, 'triangle');
-      if ([2, 6, 10, 14].includes(local)) chord.forEach(note => tone(midiHz(note + 12), nextNote, 0.15, 0.045, 'triangle'));
-      const note = melody[local];
-      if (note && Math.floor(step / 16) % 4 !== 3) tone(midiHz(note + (chord[0] - 57)), nextNote, 0.11, 0.055, 'sine');
-      nextNote += 60 / 100 / 4;
-      step += 1;
-    }
-    radioTimer = setTimeout(scheduleRadio, 80);
-  }
+  const radioPlayer = $('#radio-player');
+  const radioEmbed = $('#radio-embed');
   function updateRadioUi() {
     document.body.classList.toggle('radio-on', radioPlaying);
-    $('#radio-toggle').setAttribute('aria-pressed', String(radioPlaying));
-    $('#radio-toggle').innerHTML = `${icon(radioPlaying ? 'pause' : 'play')}<span>${radioPlaying ? 'Pausar som' : 'Ligar o som'}</span>`;
-    $('#radio-status').textContent = radioPlaying ? 'no ar: batida de Leonida • produção original' : 'batida tropical original • clique para ouvir';
+    $('#radio-toggle').setAttribute('aria-expanded', String(radioPlaying));
+    $('#radio-toggle').innerHTML = `${icon(radioPlaying ? 'pause' : 'play')}<span>${radioPlaying ? 'Fechar música' : 'Ouvir música'}</span>`;
+    radioPlayer.hidden = !radioPlaying;
   }
   function stopRadio() {
     radioPlaying = false;
-    clearTimeout(radioTimer);
-    activeVoices.forEach(voice => { try { voice.stop(); } catch { /* Já terminou. */ } });
-    activeVoices.clear();
+    radioEmbed.replaceChildren();
     updateRadioUi();
   }
-  $('#radio-toggle').addEventListener('click', async () => {
+  $('#radio-toggle').addEventListener('click', () => {
     if (radioPlaying) { stopRadio(); return; }
-    if (radioStarting) return;
-    radioStarting = true;
-    $('#radio-toggle').disabled = true;
-    try {
-      const Context = window.AudioContext || window.webkitAudioContext;
-      if (!Context) throw new Error('Audio indisponível');
-      if (!audioContext) {
-        audioContext = new Context();
-        audioContext.addEventListener?.('statechange', () => {
-          if (audioContext.state !== 'running' && radioPlaying) stopRadio();
-        });
-        audioMaster = audioContext.createGain();
-        audioMaster.gain.value = 0.72;
-        const limiter = audioContext.createDynamicsCompressor();
-        limiter.threshold.value = -12;
-        audioMaster.connect(limiter).connect(audioContext.destination);
-        noiseBuffer = audioContext.createBuffer(1, audioContext.sampleRate, audioContext.sampleRate);
-        const noise = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < noise.length; i += 1) noise[i] = Math.random() * 2 - 1;
-      }
-      await audioContext.resume();
-      if (audioContext.state !== 'running') throw new Error('Áudio bloqueado');
-      radioPlaying = true;
-      step = 0;
-      nextNote = audioContext.currentTime + 0.04;
-      updateRadioUi();
-      scheduleRadio();
-    } catch { notify('O navegador não liberou o som. Tenta de novo.'); }
-    finally { radioStarting = false; $('#radio-toggle').disabled = false; }
+    const player = document.createElement('iframe');
+    player.src = 'https://www.youtube-nocookie.com/embed/8zcZC4HVr68?autoplay=1&playsinline=1&rel=0';
+    player.title = 'Canalla — Romeo Santos e El Chaval de la Bachata (vídeo oficial)';
+    player.allow = 'autoplay; encrypted-media; picture-in-picture';
+    player.allowFullscreen = true;
+    player.referrerPolicy = 'strict-origin-when-cross-origin';
+    radioEmbed.replaceChildren(player);
+    radioPlaying = true;
+    updateRadioUi();
   });
   renderGallery();
 })();
