@@ -17,6 +17,8 @@
   <script src="app.js" defer></script>
   <script src="arcade.js" defer></script>
   <script src="inside-jokes.js" defer></script>
+  <script src="ads/config.js" defer></script>
+  <script src="ads/show.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -85,6 +87,11 @@
       <p class="crew-footnote">Nomes e apelidos dos arquivos enviados. <button type="button" class="inside-note " data-inside-joke="Capivara" data-joke-symbol="≈" data-joke-tone="paper" aria-label="Ler anotação do rodapé da turma" title="Ler anotação">≈</button></p>
     </div></section>
 
+    <aside class="ad-space container" id="site-ad" aria-label="Anúncios" hidden>
+      <span class="ad-space-label">Anúncios</span>
+      <div class="ad-space-content"></div>
+    </aside>
+
     <section class="arcade-section container section" id="recreio" aria-labelledby="arcade-title">
       <div class="section-heading"><div><p class="eyebrow">NO INTERVALO</p><h2 id="arcade-title">Uns <span class="serif-word">jogos.</span><button type="button" class="inside-note " data-inside-joke="O cara que c tá ficando?" data-joke-symbol="?" data-joke-tone="paper" aria-label="Ler anotação do intervalo" title="Ler anotação">?</button></h2></div><p>Bingo, memória e um quiz rápido.</p></div>
       <div class="arcade-tabs" role="tablist" aria-label="Brincadeiras do intervalo">
@@ -132,7 +139,7 @@
     <aside class="end-note container"><div><strong>Etec de Fernandópolis & amigos.</strong><p>De qualquer turma.</p></div><button class="button button-secondary" id="back-to-top">Voltar pro começo</button></aside>
   </main>
 
-  <footer class="site-footer container"><div><a class="wordmark" href="#inicio">zeballos<span class="wordmark-dot">.</span></a><p>Um site do Zeballos.</p></div><div class="footer-aside"><span>Galera da Etec de Fernandópolis</span><span>Site pessoal e não oficial. Sem vínculo com a Etec.</span></div></footer>
+  <footer class="site-footer container"><div><a class="wordmark" href="#inicio">zeballos<span class="wordmark-dot">.</span></a><p>Um site do Zeballos.</p></div><div class="footer-aside"><span>Galera da Etec de Fernandópolis</span><span>Site pessoal e não oficial. Sem vínculo com a Etec.</span><a href="privacidade.html">Privacidade</a></div></footer>
 
   <dialog class="lightbox" id="lightbox" aria-label="Visualizador de fotos"><div class="lightbox-shell"><div class="lightbox-top"><span id="lightbox-counter"></span><button class="icon-button lightbox-close" id="lightbox-close" aria-label="Fechar foto"><svg><use href="#i-close"/></svg></button></div><div class="lightbox-stage"><button class="lightbox-nav previous" id="previous-photo" aria-label="Foto anterior"><svg><use href="#i-chevron"/></svg></button><img id="lightbox-image" alt=""><button class="lightbox-nav next" id="next-photo" aria-label="Próxima foto"><svg><use href="#i-chevron"/></svg></button></div><div class="lightbox-bottom"><div><div class="lightbox-heading"><h3 id="lightbox-title"></h3><button type="button" class="lobster-secret" id="lobster-secret" aria-label="Lagosta" hidden>🦞</button></div><p id="lobster-status" role="status" aria-live="polite"></p><p id="lightbox-file"></p><a id="lightbox-source" class="lightbox-source" target="_blank" rel="noopener noreferrer" hidden>Ver fonte original</a></div><div class="lightbox-actions"><button class="icon-button" id="lightbox-favorite" aria-label="Salvar foto" aria-pressed="false"><svg><use href="#i-heart"/></svg></button><a class="icon-button" id="download-photo" download aria-label="Baixar foto"><svg><use href="#i-download"/></svg></a></div></div><p class="lightbox-help">Use as setas para trocar · Esc para fechar</p></div></dialog>
   <dialog class="study-dialog" id="study-dialog" aria-labelledby="study-title"><div class="study-top"><span>ANOTAÇÕES DE AULA</span><button class="button button-secondary" id="study-close">Voltar ao site <kbd>P</kbd></button></div><div class="study-content"><p class="eyebrow">DESENVOLVIMENTO WEB · ETEC</p><h2 id="study-title">Revisão de HTML e CSS</h2><p>HTML organiza o conteúdo de uma página. CSS define como esse conteúdo aparece.</p><h3>Estrutura básica</h3><pre><code>&lt;!doctype html&gt;

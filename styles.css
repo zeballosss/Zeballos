@@ -1034,6 +1034,23 @@ kbd {
   width: 16px;
   height:16px
 }
+.ad-space {
+  max-width: 820px;
+  margin: 30px auto 54px;
+  padding: 18px 20px 22px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.ad-space[hidden] { display: none; }
+.ad-space-label {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+.ad-space-content { min-height: 90px; }
 .radio-player {
   display: grid;
   grid-template-columns: minmax(0, 440px) 1fr;
